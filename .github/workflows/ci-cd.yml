@@ -5,6 +5,9 @@ on:
     branches: ["master"]
   pull_request:
     branches: ["master"]
+permissions:
+  contents: read
+  checks: write
 
 jobs:
   # JOB 1 : Build & Unit Tests
@@ -42,6 +45,14 @@ jobs:
         with:
           name: unit-test-results
           path: ./TestResults/UnitTests/*.trx
+
+      - name: Publish Unit Test Summary
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: "Report - Unit Tests"
+          path: "./TestResults/UnitTests/*.trx"
+          reporter: "dotnet-trx"
 
   # JOB 2 : Integration Tests avec SQL Server
   integration-test:
@@ -95,3 +106,11 @@ jobs:
         with:
           name: integration-test-results
           path: ./TestResults/IntegrationTests/*.trx
+
+      - name: Publish Integration Test Summary
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: "Report - Integration Tests"
+          path: "./TestResults/IntegrationTests/*.trx"
+          reporter: "dotnet-trx"

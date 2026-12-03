@@ -28,12 +28,16 @@ app.UseSwagger(options =>
 app.UseSwaggerUI();
 
 // Création automatique de la base de données
-using (var scope = app.Services.CreateScope())
+// Désactivée dans l'environnement Testing
+if (!app.Environment.IsEnvironment("Testing"))
 {
-    var db = scope.ServiceProvider
-        .GetRequiredService<AppDbContext>();
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider
+            .GetRequiredService<AppDbContext>();
 
-    db.Database.EnsureCreated();
+        db.Database.EnsureCreated();
+    }
 }
 
 // Endpoint Healthcheck
@@ -80,6 +84,7 @@ app.MapGet("/api/get-product/{id:int}", async (int id, AppDbContext db) =>
     return Results.Ok(product);
 })
 .WithName("GetProductById");
+
 // Action de Suppression ajoutée par mon collaborateur
 // DELETE : Supprimer un produit
 app.MapDelete("/api/products/{id:int}", async (int id, AppDbContext db) =>
@@ -100,5 +105,9 @@ app.MapDelete("/api/products/{id:int}", async (int id, AppDbContext db) =>
     return Results.NoContent();
 })
 .WithName("DeleteProduct");
+
 // Test des pull requests !!!
 app.Run();
+
+// Exposition de Program pour les tests xUnit
+public partial class Program { }

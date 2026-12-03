@@ -46,12 +46,12 @@ app.MapGet("/health", () =>
     .WithName("HealthCheck");
 
 // GET : Liste des produits
-app.MapGet("/api/get-all-products", async (AppDbContext db) =>
+app.MapGet("/api/products", async (AppDbContext db) =>
     await db.Products.AsNoTracking().ToListAsync())
     .WithName("GetAllProducts");
 
 // POST : Ajouter un produit
-app.MapPost("/api/create-product", async (Product product, AppDbContext db) =>
+app.MapPost("/api/products", async (Product product, AppDbContext db) =>
 {
     db.Products.Add(product);
     await db.SaveChangesAsync();
@@ -81,23 +81,5 @@ app.MapGet("/api/get-product/{id:int}", async (int id, AppDbContext db) =>
 })
 .WithName("GetProductById");
 
-
-app.MapDelete("/api/products/{id:int}", async (int id, AppDbContext db) =>
-{
-    var product = await db.Products.FindAsync(id);
-
-    if (product is null)
-    {
-        return Results.NotFound(new
-        {
-            message = $"Aucun produit trouvé avec l'identifiant {id}."
-        });
-    }
-
-    db.Products.Remove(product);
-    await db.SaveChangesAsync();
-    return Results.NoContent();
-})
-.WithName("DeleteProduct");
 
 app.Run();
